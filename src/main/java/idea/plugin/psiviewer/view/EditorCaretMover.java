@@ -3,6 +3,7 @@
  */
 package idea.plugin.psiviewer.view;
 
+import java.util.concurrent.CompletableFuture;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
 import consulo.fileEditor.FileEditorManager;
@@ -57,7 +58,7 @@ class EditorCaretMover
         return PluginPsiUtil.getEditorIfSelected(_project, element);
     }
 
-    public Editor openInEditor(PsiElement element)
+    public CompletableFuture<Editor> openInEditor(PsiElement element)
     {
         PsiFile psiFile;
         int i;
@@ -72,15 +73,15 @@ class EditorCaretMover
             i = element.getTextOffset();
         }
         
-        if (psiFile == null) return null;
+        if (psiFile == null) return CompletableFuture.completedFuture(null);
 
         final VirtualFile virtualFile = psiFile.getVirtualFile();
 
-        if (virtualFile == null) return null;
+        if (virtualFile == null) return CompletableFuture.completedFuture(null);
 
         OpenFileDescriptor fileDesc = OpenFileDescriptorFactory.getInstance(_project).builder(virtualFile).offset(i).build(); 
         disableMovementOneTime();
-        return FileEditorManager.getInstance(_project).openTextEditor(fileDesc, false);
+        return FileEditorManager.getInstance(_project).openTextEditorAsync(fileDesc, false);
     }
 
 }

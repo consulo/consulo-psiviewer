@@ -21,6 +21,7 @@
 */
 package idea.plugin.psiviewer.view;
 
+import consulo.ui.UIAccess;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.Language;
@@ -162,9 +163,15 @@ public class PsiViewerPanel extends JPanel implements Runnable, PsiViewerConstan
 				{
 					return;
 				}
-				Editor editor = _caretMover.openInEditor(getSelectedElement());
-				selectElementAtCaret(editor, TREE_SELECTION_CHANGED);
-				editor.getContentComponent().requestFocus();
+				_caretMover.openInEditor(getSelectedElement()).whenCompleteAsync((editor, error) ->
+				{
+					if(editor == null || editor.isDisposed())
+					{
+						return;
+					}
+					selectElementAtCaret(editor, TREE_SELECTION_CHANGED);
+					editor.getContentComponent().requestFocus();
+				}, UIAccess.current());
 			}
 		});
 		InputMap inputMap = myTree.getInputMap();
